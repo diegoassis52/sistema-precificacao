@@ -100,6 +100,8 @@ input[type=checkbox]{width:15px;height:15px;accent-color:var(--p);cursor:pointer
 .pdf-btn:disabled{opacity:0.3;cursor:not-allowed;}
 .empty-p{text-align:center;color:var(--tx3);font-size:12px;padding:1rem 0;}
 .empty-p i{font-size:22px;display:block;margin:0 auto 5px;opacity:0.3;}
+.int-divider{border:none;border-top:1px dashed var(--bdr2);margin:4px 0;}
+.int-label{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--tx3);margin-bottom:2px;}
 @media(max-width:700px){
   .prop-grid{grid-template-columns:1fr;}
   .sk-grid{grid-template-columns:repeat(3,1fr);}
@@ -135,7 +137,7 @@ input[type=checkbox]{width:15px;height:15px;accent-color:var(--p);cursor:pointer
 </div>
 
 <div class="sec">
-  <div class="stitle"><i class="ti ti-shield-check"></i> Viabilidade & custos</div>
+  <div class="stitle"><i class="ti ti-shield-check"></i> Dados internos <small>· visíveis só para você, não aparecem no PDF</small></div>
   <div class="cfg-row">
     <div class="cfg"><label>Custo operacional mensal (R$)</label><input type="number" id="globalCost" value="3000" min="0" step="100" oninput="updateAll()" /></div>
     <div class="cfg"><label>Valor mínimo por proposta (R$)</label><input type="number" id="globalMin" value="2000" min="0" step="100" oninput="updateAll()" /></div>
@@ -163,7 +165,7 @@ input[type=checkbox]{width:15px;height:15px;accent-color:var(--p);cursor:pointer
 </div>
 
 <div class="sec">
-  <div class="stitle"><i class="ti ti-file-invoice"></i> Resumo das propostas <small>· ajuste desconto · veja margem · gere PDF</small></div>
+  <div class="stitle"><i class="ti ti-file-invoice"></i> Resumo das propostas</div>
   <div class="prop-grid" id="propGrid">
     <div class="prop" id="card_p1"></div>
     <div class="prop" id="card_p2"></div>
@@ -172,7 +174,6 @@ input[type=checkbox]{width:15px;height:15px;accent-color:var(--p);cursor:pointer
 </div>
 
 </div>
-
 <script>
 const SMULT=[0,1.0,1.3,1.6,2.0,2.5];
 const CATS=[
@@ -358,6 +359,8 @@ function updateProposals(){
       <div class="pmet"><span class="pm-lbl">Desconto (%)</span><input class="disc-in" type="number" min="0" max="100" step="1" value="${disc}" oninput="discs['${p}']=parseFloat(this.value)||0;updateProposals()" /></div>
       ${disc>0?`<div class="pmet"><span class="pm-lbl">Desconto (R$)</span><span class="pm-val neg">-${fmt(dAmt)}</span></div>`:''}
       <div class="pmet"><span class="pm-lbl">Total mensal</span><span class="pm-val big">${fmt(total)}</span></div>
+      <hr class="int-divider" />
+      <div class="int-label">dados internos</div>
       <div class="pmet"><span class="pm-lbl">Custo operacional</span><span class="pm-val neg">-${fmt(cost)}</span></div>
       <div class="pmet"><span class="pm-lbl">Lucro estimado</span><span class="pm-val ${lucro>=0?'pos':'neg'}">${fmt(lucro)}</span></div>
       <div class="pmet"><span class="pm-lbl">Margem de lucro</span><span class="pm-val ${mOk?'pos':'warn'}">${margem}%</span></div>
@@ -372,129 +375,128 @@ function updateProposals(){
   });
 }
 
-function buildPDF(prop,num){
-  const {jsPDF}=window.jspdf;
-  const doc=new jsPDF({unit:'mm',format:'a4'});
-  const company=document.getElementById('companyName').value||'Sua Empresa';
-  const client=clients[prop]||'Cliente não informado';
-  const items=getItems(prop);
-  const cost=parseFloat(document.getElementById('globalCost').value)||0;
-  const minV=parseFloat(document.getElementById('globalMin').value)||0;
-  const tgtM=parseFloat(document.getElementById('targetMargin').value)||40;
-  const disc=discs[prop]||0;
-  const sub=items.reduce((a,i)=>a+adjVal(i),0);
-  const dAmt=Math.round(sub*disc/100);
-  const total=sub-dAmt;
-  const lucro=total-cost;
-  const margem=total>0?Math.round((lucro/total)*100):0;
-  const viab=total>=minV;
-  const mOk=margem>=tgtM;
-  const today=new Date().toLocaleDateString('pt-BR');
-  const validity=new Date(Date.now()+30*86400000).toLocaleDateString('pt-BR');
-  const PW=210,ML=15,MR=15;
-
-  doc.setFillColor(15,13,26);doc.rect(0,0,PW,40,'F');
-  doc.setFillColor(109,40,217);doc.rect(0,36,PW,4,'F');
-  doc.setFont('helvetica','bold');doc.setFontSize(20);doc.setTextColor(240,236,255);
-  doc.text(company,ML,17);
-  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(168,156,200);
-  doc.text('Sistema de Precificação — Proposta Comercial',ML,24);
-  doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(240,236,255);
-  doc.text('Proposta Nº '+String(num).padStart(2,'0'),PW-ML,17,{align:'right'});
-  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(168,156,200);
-  doc.text('Emitida em '+today,PW-ML,24,{align:'right'});
-
-  let y=50;
-  doc.setFillColor(30,26,53);doc.roundedRect(ML,y-6,PW-ML-MR,22,3,3,'F');
-  doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(139,92,246);
-  doc.text('PROPOSTA PARA',ML+6,y+1);
-  doc.setFontSize(13);doc.setTextColor(240,236,255);
-  doc.text(client,ML+6,y+9);
-  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(168,156,200);
-  doc.text('Nível de habilidade: '+gSkill+' — '+['','Execução Guiada','Exec. Consciente','Adaptação','Diagnóstico','Ensino & Criação'][gSkill],ML+6,y+16);
-  doc.text('Validade: '+validity,PW-ML-6,y+9,{align:'right'});
-  y+=32;
-
-  doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(139,92,246);
-  doc.text('ENTREGÁVEIS INCLUSOS',ML,y);y+=5;
-  doc.setFillColor(30,26,53);doc.rect(ML,y,PW-ML-MR,7,'F');
-  doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(168,156,200);
-  doc.text('Serviço',ML+3,y+4.5);doc.text('Tipo',ML+108,y+4.5);doc.text('Skill',ML+128,y+4.5);
-  doc.text('Valor (R$)',PW-MR-3,y+4.5,{align:'right'});
-  y+=7;
-
-  let lastCat='';
-  items.forEach((item,idx)=>{
-    const cat=CATS.find(c=>c.items.includes(item));
-    if(cat&&cat.cat!==lastCat){
-      lastCat=cat.cat;
-      doc.setFillColor(23,20,42);doc.rect(ML,y,PW-ML-MR,5.5,'F');
-      doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(139,92,246);
-      doc.text(cat.cat.toUpperCase(),ML+3,y+3.8);
-      y+=5.5;
-    }
-    doc.setFillColor(idx%2===0?15:23,idx%2===0?13:20,idx%2===0?26:42);
-    doc.rect(ML,y,PW-ML-MR,6,'F');
-    doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(220,215,240);
-    doc.text(item.name,ML+3,y+4);
-    doc.setTextColor(168,156,200);doc.text(item.tipo,ML+108,y+4);
-    doc.text(String(iSkills[item._id]||gSkill),ML+131,y+4);
-    doc.setFont('helvetica','bold');doc.setTextColor(52,211,153);
-    doc.text(fmt(adjVal(item)),PW-MR-3,y+4,{align:'right'});
-    y+=6;
-    if(y>247){doc.addPage();y=20;}
-  });
-
-  y+=8;
-  const fw=(PW-ML-MR-4)/2;
-  [['Subtotal',fmt(sub),[30,26,53],[240,236,255]],['Desconto ('+disc+'%)',disc>0?'-'+fmt(dAmt):'R$ 0,00',[40,10,15],[248,113,113]]].forEach((b,i)=>{
-    doc.setFillColor(...b[2]);doc.roundedRect(ML+i*(fw+4),y,fw,14,2,2,'F');
-    doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(168,156,200);
-    doc.text(b[0],ML+i*(fw+4)+5,y+5);
-    doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...b[3]);
-    doc.text(b[1],ML+i*(fw+4)+5,y+11.5);
-  });
-  y+=18;
-
-  doc.setFillColor(30,26,53);doc.roundedRect(ML,y,PW-ML-MR,16,3,3,'F');
-  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(139,92,246);
-  doc.text('TOTAL MENSAL',ML+5,y+6);
-  doc.setFont('helvetica','bold');doc.setFontSize(18);doc.setTextColor(163,130,255);
-  doc.text(fmt(total),ML+5,y+13.5);
-  y+=20;
-
-  const mw=(PW-ML-MR-8)/3;
-  [['Lucro',fmt(lucro),'Após custo operacional',lucro>=0],['Margem',margem+'%','Meta: '+tgtM+'%',mOk],['Viabilidade',viab?'Viável':'Abaixo do mín.','Mín: R$ '+Math.round(minV).toLocaleString('pt-BR'),viab]].forEach((b,i)=>{
-    doc.setFillColor(...(b[3]?[4,42,26]:[42,10,10]));
-    doc.roundedRect(ML+i*(mw+4),y,mw,18,2,2,'F');
-    doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(168,156,200);
-    doc.text(b[0].toUpperCase(),ML+i*(mw+4)+4,y+5);
-    doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(...(b[3]?[52,211,153]:[248,113,113]));
-    doc.text(b[1],ML+i*(mw+4)+4,y+12);
-    doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(168,156,200);
-    doc.text(b[2],ML+i*(mw+4)+4,y+16.5);
-  });
-  y+=24;
-
-  doc.setFillColor(23,20,42);doc.roundedRect(ML,y,PW-ML-MR,18,2,2,'F');
-  doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(139,92,246);
-  doc.text('Observações Importantes',ML+4,y+6);
-  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(200,190,230);
-  doc.text('• Esta proposta é válida por 30 dias a partir da data de emissão.',ML+4,y+11);
-  doc.text('• Os valores são para gestão e produção. Verba de mídia não está inclusa.',ML+4,y+15.5);
-
-  doc.setFillColor(15,13,26);doc.rect(0,287,PW,10,'F');
-  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(107,95,138);
-  doc.text(company+' · Sistema de Precificação · '+today,PW/2,293,{align:'center'});
-
-  return doc;
-}
-
 function genPDF(prop,num){
   if(!window.jspdf){alert('Biblioteca PDF ainda carregando, aguarde e tente novamente.');return;}
   try{
-    const doc=buildPDF(prop,num);
-    const client=clients[prop]||'cliente';
+    const {jsPDF}=window.jspdf;
+    const doc=new jsPDF({unit:'mm',format:'a4'});
+    const company=document.getElementById('companyName').value||'Sua Empresa';
+    const client=clients[prop]||'Cliente não informado';
+    const items=getItems(prop);
+    const disc=discs[prop]||0;
+    const sub=items.reduce((a,i)=>a+adjVal(i),0);
+    const dAmt=Math.round(sub*disc/100);
+    const total=sub-dAmt;
+    const today=new Date().toLocaleDateString('pt-BR');
+    const validity=new Date(Date.now()+30*86400000).toLocaleDateString('pt-BR');
+    const PW=210,ML=18,MR=18,CW=PW-ML-MR;
+
+    /* ── HEADER ── */
+    doc.setFillColor(248,248,252);
+    doc.rect(0,0,PW,42,'F');
+    doc.setFillColor(230,230,245);
+    doc.rect(0,38,PW,4,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(22);doc.setTextColor(20,16,40);
+    doc.text(company,ML,18);
+    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(110,100,140);
+    doc.text('Sistema de Precificação — Proposta Comercial',ML,26);
+    doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(20,16,40);
+    doc.text('Proposta Nº '+String(num).padStart(2,'0'),PW-MR,18,{align:'right'});
+    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(110,100,140);
+    doc.text('Emitida em '+today,PW-MR,26,{align:'right'});
+
+    /* ── CLIENT BLOCK ── */
+    let y=52;
+    doc.setFillColor(243,241,252);
+    doc.roundedRect(ML,y,CW,20,3,3,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(109,40,217);
+    doc.text('PROPOSTA PARA',ML+6,y+6);
+    doc.setFontSize(13);doc.setTextColor(20,16,40);
+    doc.text(client,ML+6,y+14);
+    doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(110,100,140);
+    doc.text('Validade: '+validity,PW-MR-6,y+14,{align:'right'});
+    y+=28;
+
+    /* ── TABLE HEADER ── */
+    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(109,40,217);
+    doc.text('SERVIÇOS CONTRATADOS',ML,y);
+    y+=5;
+    doc.setFillColor(109,40,217);
+    doc.rect(ML,y,CW,7,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(255,255,255);
+    doc.text('Serviço',ML+3,y+4.8);
+    doc.text('Tipo',ML+CW-42,y+4.8);
+    doc.text('Valor',PW-MR-3,y+4.8,{align:'right'});
+    y+=7;
+
+    /* ── TABLE ROWS ── */
+    let lastCat='';
+    items.forEach((item,idx)=>{
+      const cat=CATS.find(c=>c.items.includes(item));
+      if(cat&&cat.cat!==lastCat){
+        lastCat=cat.cat;
+        doc.setFillColor(243,241,252);
+        doc.rect(ML,y,CW,5.5,'F');
+        doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(109,40,217);
+        doc.text(cat.cat.toUpperCase(),ML+3,y+3.8);
+        y+=5.5;
+      }
+      const rowBg=idx%2===0?[255,255,255]:[250,249,254];
+      doc.setFillColor(...rowBg);
+      doc.rect(ML,y,CW,6.5,'F');
+      doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(30,24,56);
+      doc.text(item.name,ML+3,y+4.5);
+      doc.setFontSize(8);doc.setTextColor(100,90,130);
+      doc.text(item.tipo,ML+CW-42,y+4.5);
+      doc.setFont('helvetica','bold');doc.setTextColor(45,100,70);
+      doc.text(fmt(adjVal(item)),PW-MR-3,y+4.5,{align:'right'});
+      y+=6.5;
+      if(y>262){doc.addPage();y=20;}
+    });
+
+    /* ── TOTALS ── */
+    y+=6;
+    doc.setDrawColor(220,215,240);doc.setLineWidth(0.3);
+    doc.line(ML,y,PW-MR,y);
+    y+=5;
+
+    if(disc>0){
+      doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(100,90,130);
+      doc.text('Subtotal',ML+3,y+4);
+      doc.setFont('helvetica','bold');doc.setTextColor(30,24,56);
+      doc.text(fmt(sub),PW-MR-3,y+4,{align:'right'});
+      y+=8;
+      doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(100,90,130);
+      doc.text('Desconto ('+disc+'%)',ML+3,y+4);
+      doc.setFont('helvetica','bold');doc.setTextColor(180,50,50);
+      doc.text('-'+fmt(dAmt),PW-MR-3,y+4,{align:'right'});
+      y+=10;
+    }
+
+    doc.setFillColor(243,241,252);
+    doc.roundedRect(ML,y,CW,16,3,3,'F');
+    doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(109,40,217);
+    doc.text('TOTAL MENSAL',ML+6,y+6);
+    doc.setFont('helvetica','bold');doc.setFontSize(17);doc.setTextColor(20,16,40);
+    doc.text(fmt(total),ML+6,y+13.5);
+    y+=22;
+
+    /* ── FOOTER NOTE ── */
+    doc.setFillColor(250,249,254);
+    doc.roundedRect(ML,y,CW,16,2,2,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(109,40,217);
+    doc.text('Observações',ML+4,y+5.5);
+    doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(80,70,110);
+    doc.text('• Esta proposta é válida por 30 dias a partir da data de emissão.',ML+4,y+10);
+    doc.text('• Os valores são para gestão e produção. Verba de mídia não está inclusa.',ML+4,y+14.5);
+    y+=20;
+
+    /* ── PAGE FOOTER ── */
+    doc.setFillColor(243,241,252);
+    doc.rect(0,285,PW,12,'F');
+    doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(109,40,217);
+    doc.text(company+' · '+today,PW/2,292,{align:'center'});
+
     doc.save('proposta_'+String(num).padStart(2,'0')+'_'+client.replace(/[^a-zA-Z0-9]/g,'_')+'.pdf');
   }catch(e){
     alert('Erro ao gerar PDF: '+e.message);
