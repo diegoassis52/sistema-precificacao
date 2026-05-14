@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sistema de Precificação</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --p:#8B5CF6;--p2:#A78BFA;--p3:#6D28D9;--pd:#2D1F52;
+  --g:#34D399;
+  --bg:#0F0D1A;--bg2:#17142A;--bg3:#1E1A35;--bg4:#251F40;
+  --bdr:rgba(139,92,246,0.18);--bdr2:rgba(139,92,246,0.35);
+  --tx:#F0ECFF;--tx2:#A89CC8;--tx3:#6B5F8A;
+  --red:#F87171;--amber:#FBBF24;--grn:#34D399;
+}
+body{background:var(--bg);font-family:'Segoe UI',system-ui,sans-serif;color:var(--tx);}
+.app{max-width:1100px;margin:0 auto;padding:0 1rem 3rem;}
+.header{background:var(--bg2);border-bottom:1px solid var(--bdr2);padding:1.75rem 2rem 1.5rem;margin-bottom:1.25rem;}
+.hdr-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.header h1{font-size:1.9rem;font-weight:800;color:var(--tx);letter-spacing:-1px;line-height:1.1;}
+.header h1 span{color:var(--g);}
+.header p{color:var(--tx2);font-size:12px;margin-top:5px;}
+.brand-wrap label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--tx3);display:block;margin-bottom:5px;}
+.brand-wrap input{background:var(--bg3);border:1px solid var(--bdr2);color:var(--tx);padding:7px 12px;border-radius:8px;font-size:13px;width:230px;}
+.brand-wrap input::placeholder{color:var(--tx3);}
+.brand-wrap input:focus{outline:none;border-color:var(--p);}
+.sec{background:var(--bg2);border:1px solid var(--bdr);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.25rem;}
+.stitle{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--p2);margin-bottom:1rem;display:flex;align-items:center;gap:7px;}
+.stitle i{font-size:15px;}
+.stitle small{font-weight:400;text-transform:none;letter-spacing:0;color:var(--tx3);font-size:11px;}
+.sk-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.sk-card{background:var(--bg3);border:1.5px solid var(--bdr);border-radius:10px;padding:12px 8px 10px;cursor:pointer;transition:all 0.15s;text-align:center;}
+.sk-card:hover{border-color:var(--p);background:var(--bg4);}
+.sk-card.on{border-color:var(--p);background:var(--pd);}
+.sk-num{font-size:1.5rem;font-weight:800;color:var(--tx3);transition:color 0.15s;}
+.sk-card.on .sk-num{color:var(--p2);}
+.sk-name{font-size:10px;font-weight:700;color:var(--tx2);margin:3px 0 2px;line-height:1.2;}
+.sk-desc{font-size:9px;color:var(--tx3);line-height:1.3;}
+.sk-mult{font-size:10px;color:var(--g);font-weight:700;margin-top:5px;}
+.cfg-row{display:flex;gap:1.25rem;flex-wrap:wrap;}
+.cfg{display:flex;flex-direction:column;gap:5px;}
+.cfg label{font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:var(--tx3);}
+.cfg input{background:var(--bg3);border:1px solid var(--bdr2);color:var(--tx);padding:7px 10px;border-radius:8px;font-size:13px;width:150px;}
+.cfg input:focus{outline:none;border-color:var(--p);}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;}
+.tbl th{background:var(--bg3);color:var(--tx3);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;padding:8px 10px;text-align:left;border-bottom:1px solid var(--bdr);}
+.tbl th.c{text-align:center;}
+.tbl td{padding:7px 10px;border-bottom:1px solid rgba(139,92,246,0.07);vertical-align:middle;}
+.tbl tr:hover td{background:rgba(139,92,246,0.04);}
+.cat-row td{background:var(--bg3);padding:7px 10px;border-bottom:1px solid var(--bdr);}
+.cat-lbl{font-size:11px;font-weight:700;color:var(--p2);display:flex;align-items:center;gap:6px;}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0;}
+.bdg{font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;text-transform:uppercase;letter-spacing:0.5px;display:inline-block;}
+.b-ess{background:rgba(248,113,113,0.15);color:#F87171;}
+.b-men{background:rgba(139,92,246,0.15);color:var(--p2);}
+.b-pro{background:rgba(52,211,153,0.15);color:var(--g);}
+input[type=checkbox]{width:15px;height:15px;accent-color:var(--p);cursor:pointer;}
+.sk-box{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;background:var(--bg4);border:1px solid var(--bdr2);font-size:13px;font-weight:700;color:var(--p2);cursor:pointer;position:relative;user-select:none;}
+.sk-box:hover{border-color:var(--p);}
+.sk-drop{position:absolute;top:32px;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--bdr2);border-radius:8px;z-index:100;overflow:hidden;min-width:60px;display:none;}
+.sk-opt{padding:7px 14px;font-size:12px;font-weight:700;color:var(--tx2);cursor:pointer;text-align:center;}
+.sk-opt:hover{background:var(--pd);color:var(--p2);}
+.sk-opt.sel{color:var(--g);}
+.v-base{font-weight:600;color:var(--tx2);text-align:right;}
+.v-adj{font-size:11px;font-weight:700;color:var(--g);text-align:right;}
+.prop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;}
+.prop{background:var(--bg3);border:1px solid var(--bdr);border-radius:12px;padding:1.1rem;display:flex;flex-direction:column;gap:8px;}
+.prop.lit{border-color:var(--p);}
+.prop-hdr{display:flex;align-items:center;justify-content:space-between;}
+.prop-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--tx3);}
+.prop-num{font-size:1.6rem;font-weight:800;color:var(--p2);line-height:1;letter-spacing:-1px;}
+.vtag{font-size:9px;font-weight:700;padding:3px 8px;border-radius:20px;}
+.vok{background:rgba(52,211,153,0.15);color:var(--grn);}
+.vwarn{background:rgba(251,191,36,0.15);color:var(--amber);}
+.vbad{background:rgba(248,113,113,0.15);color:var(--red);}
+.cli-in{width:100%;font-size:12px;padding:7px 10px;border:1px solid var(--bdr2);border-radius:8px;background:var(--bg4);color:var(--tx);}
+.cli-in::placeholder{color:var(--tx3);}
+.cli-in:focus{outline:none;border-color:var(--p);}
+.pmet{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(139,92,246,0.07);}
+.pm-lbl{font-size:11px;color:var(--tx2);}
+.pm-val{font-weight:700;font-size:13px;color:var(--tx);}
+.pm-val.big{font-size:1.05rem;color:var(--p2);}
+.pm-val.pos{color:var(--grn);}
+.pm-val.neg{color:var(--red);}
+.pm-val.warn{color:var(--amber);}
+.disc-in{width:55px;font-size:12px;padding:3px 6px;border:1px solid var(--bdr2);border-radius:6px;text-align:center;background:var(--bg);color:var(--tx);}
+.disc-in:focus{outline:none;border-color:var(--p);}
+.vbar{height:5px;border-radius:3px;background:rgba(139,92,246,0.15);overflow:hidden;margin-top:2px;}
+.vfill{height:100%;border-radius:3px;}
+.ilist{font-size:11px;color:var(--tx2);max-height:130px;overflow-y:auto;}
+.ilist::-webkit-scrollbar{width:3px;}
+.ilist::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:2px;}
+.irow{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(139,92,246,0.06);}
+.irow:last-child{border:none;}
+.pdf-btn{width:100%;padding:10px;background:var(--p3);color:#fff;border:none;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background 0.15s;margin-top:4px;}
+.pdf-btn:hover{background:var(--p);}
+.pdf-btn:disabled{opacity:0.3;cursor:not-allowed;}
+.empty-p{text-align:center;color:var(--tx3);font-size:12px;padding:1rem 0;}
+.empty-p i{font-size:22px;display:block;margin:0 auto 5px;opacity:0.3;}
+@media(max-width:700px){
+  .prop-grid{grid-template-columns:1fr;}
+  .sk-grid{grid-template-columns:repeat(3,1fr);}
+  .header{padding:1.25rem 1rem;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="header">
+  <div class="hdr-top">
+    <div>
+      <h1>Sistema de<br><span>Precificação</span></h1>
+      <p>Configure até 3 propostas · Selecione entregáveis · Gere PDF</p>
+    </div>
+    <div class="brand-wrap">
+      <label>Nome da sua empresa</label>
+      <input type="text" id="companyName" placeholder="Ex: Studio XYZ Marketing" oninput="updateProposals()" />
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="stitle"><i class="ti ti-award"></i> Nível de habilidade global <small>· multiplica o valor base de todos os itens</small></div>
+  <div class="sk-grid">
+    <div class="sk-card on" data-level="1" onclick="setSkill(1)"><div class="sk-num">1</div><div class="sk-name">Execução Guiada</div><div class="sk-desc">Com tutoriais e orientação</div><div class="sk-mult">×1.0</div></div>
+    <div class="sk-card" data-level="2" onclick="setSkill(2)"><div class="sk-num">2</div><div class="sk-name">Exec. Consciente</div><div class="sk-desc">Sozinho, processos conhecidos</div><div class="sk-mult">×1.3</div></div>
+    <div class="sk-card" data-level="3" onclick="setSkill(3)"><div class="sk-num">3</div><div class="sk-name">Adaptação</div><div class="sk-desc">Adapta a contextos diferentes</div><div class="sk-mult">×1.6</div></div>
+    <div class="sk-card" data-level="4" onclick="setSkill(4)"><div class="sk-num">4</div><div class="sk-name">Diagnóstico</div><div class="sk-desc">Analisa e decide soluções</div><div class="sk-mult">×2.0</div></div>
+    <div class="sk-card" data-level="5" onclick="setSkill(5)"><div class="sk-num">5</div><div class="sk-name">Ensino & Criação</div><div class="sk-desc">Cria metodologias próprias</div><div class="sk-mult">×2.5</div></div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="stitle"><i class="ti ti-shield-check"></i> Viabilidade & custos</div>
+  <div class="cfg-row">
+    <div class="cfg"><label>Custo operacional mensal (R$)</label><input type="number" id="globalCost" value="3000" min="0" step="100" oninput="updateAll()" /></div>
+    <div class="cfg"><label>Valor mínimo por proposta (R$)</label><input type="number" id="globalMin" value="2000" min="0" step="100" oninput="updateAll()" /></div>
+    <div class="cfg"><label>Meta de margem de lucro (%)</label><input type="number" id="targetMargin" value="40" min="0" max="100" oninput="updateAll()" /></div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="stitle"><i class="ti ti-layout-list"></i> Catálogo de entregáveis <small>· marque para incluir · clique no número para ajustar skill individual</small></div>
+  <div style="overflow-x:auto;">
+    <table class="tbl">
+      <thead><tr>
+        <th style="width:34%">Entregável</th>
+        <th class="c" style="width:6%">P1</th>
+        <th class="c" style="width:6%">P2</th>
+        <th class="c" style="width:6%">P3</th>
+        <th style="width:9%">Tipo</th>
+        <th class="c" style="width:9%">Skill</th>
+        <th class="c" style="width:15%">Valor base</th>
+        <th class="c" style="width:15%">Ajustado</th>
+      </tr></thead>
+      <tbody id="catalogBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="stitle"><i class="ti ti-file-invoice"></i> Resumo das propostas <small>· ajuste desconto · veja margem · gere PDF</small></div>
+  <div class="prop-grid" id="propGrid">
+    <div class="prop" id="card_p1"></div>
+    <div class="prop" id="card_p2"></div>
+    <div class="prop" id="card_p3"></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const SMULT=[0,1.0,1.3,1.6,2.0,2.5];
+const CATS=[
+  {cat:'Gestão de Tráfego',color:'#8B5CF6',items:[
+    {name:'Gestão de campanhas Meta Ads',tipo:'MENSAL',base:1750,ess:true},
+    {name:'Gestão de campanhas Google Ads',tipo:'MENSAL',base:1750,ess:true},
+    {name:'Gestão de campanhas TikTok Ads',tipo:'MENSAL',base:800},
+    {name:'Gestão de campanhas LinkedIn Ads',tipo:'MENSAL',base:950},
+    {name:'Otimização diária de campanhas',tipo:'MENSAL',base:700,ess:true},
+    {name:'Configuração inicial de conta',tipo:'PROJETO',base:600},
+  ]},
+  {cat:'Criativos & Conteúdo',color:'#34D399',items:[
+    {name:'Criação de criativos estáticos (10/mês)',tipo:'MENSAL',base:800,ess:true},
+    {name:'Edição de vídeos curtos (5/mês)',tipo:'MENSAL',base:1000},
+    {name:'Copywriting de anúncios',tipo:'MENSAL',base:630,ess:true},
+    {name:'Roteiros para UGC',tipo:'MENSAL',base:400},
+  ]},
+  {cat:'Landing Pages & CRO',color:'#F87171',items:[
+    {name:'Criação de landing page',tipo:'PROJETO',base:1667},
+    {name:'Testes A/B mensais',tipo:'MENSAL',base:600},
+    {name:'Auditoria de CRO',tipo:'PROJETO',base:1000},
+  ]},
+  {cat:'Analytics & Relatórios',color:'#60A5FA',items:[
+    {name:'Dashboard personalizado (Looker)',tipo:'PROJETO',base:1200},
+    {name:'Relatório semanal',tipo:'MENSAL',base:333,ess:true},
+    {name:'Configuração GA4 + GTM',tipo:'PROJETO',base:800},
+    {name:'Implementação de pixel e CAPI',tipo:'PROJETO',base:533},
+  ]},
+  {cat:'Estratégia & Consultoria',color:'#FBBF24',items:[
+    {name:'Reunião estratégica semanal',tipo:'MENSAL',base:600},
+    {name:'Planejamento trimestral',tipo:'PROJETO',base:1333},
+    {name:'Mentoria 1:1 (4h/mês)',tipo:'MENSAL',base:1067},
+  ]},
+];
+
+let gSkill=1;
+const iSkills={};
+const checks={p1:{},p2:{},p3:{}};
+const discs={p1:0,p2:0,p3:0};
+const clients={p1:'',p2:'',p3:''};
+let openDrop=null;
+
+function fmt(v){return 'R$ '+Math.round(v).toLocaleString('pt-BR',{minimumFractionDigits:2});}
+function adjVal(item){return Math.round(item.base*SMULT[iSkills[item._id]||gSkill]);}
+
+function setSkill(lvl){
+  gSkill=lvl;
+  document.querySelectorAll('.sk-card').forEach(c=>c.classList.toggle('on',parseInt(c.dataset.level)===lvl));
+  CATS.forEach(c=>c.items.forEach(i=>{
+    if(!i._id)return;
+    iSkills[i._id]=lvl;
+    const box=document.getElementById('skbox_'+i._id);
+    if(box)box.querySelector('.sknum').textContent=lvl;
+    const adjEl=document.getElementById('adj_'+i._id);
+    if(adjEl)adjEl.textContent=fmt(adjVal(i));
+  }));
+  updateProposals();
+}
+
+function openSkillDrop(iid,event){
+  event.stopPropagation();
+  if(openDrop&&openDrop!==iid){
+    const prev=document.getElementById('drop_'+openDrop);
+    if(prev)prev.style.display='none';
+  }
+  const drop=document.getElementById('drop_'+iid);
+  if(!drop)return;
+  const isOpen=drop.style.display==='block';
+  drop.style.display=isOpen?'none':'block';
+  openDrop=isOpen?null:iid;
+}
+
+function pickSkill(iid,lvl,event){
+  event.stopPropagation();
+  iSkills[iid]=lvl;
+  const box=document.getElementById('skbox_'+iid);
+  if(box)box.querySelector('.sknum').textContent=lvl;
+  const drop=document.getElementById('drop_'+iid);
+  if(drop)drop.style.display='none';
+  openDrop=null;
+  let item=null;
+  CATS.forEach(c=>c.items.forEach(i=>{if(i._id===iid)item=i;}));
+  if(item){const adjEl=document.getElementById('adj_'+iid);if(adjEl)adjEl.textContent=fmt(adjVal(item));}
+  updateProposals();
+}
+
+document.addEventListener('click',()=>{
+  if(openDrop){
+    const drop=document.getElementById('drop_'+openDrop);
+    if(drop)drop.style.display='none';
+    openDrop=null;
+  }
+});
+
+function toggleCheck(p,iid){
+  checks[p][iid]=document.getElementById(p+'_'+iid).checked;
+  updateProposals();
+}
+
+function getItems(p){
+  const r=[];
+  CATS.forEach(c=>c.items.forEach(i=>{if(checks[p][i._id])r.push(i);}));
+  return r;
+}
+
+function buildCatalog(){
+  const tb=document.getElementById('catalogBody');
+  tb.innerHTML='';
+  let idx=0;
+  CATS.forEach(cat=>{
+    const cr=document.createElement('tr');
+    cr.className='cat-row';
+    cr.innerHTML=`<td colspan="8"><div class="cat-lbl"><span class="dot" style="background:${cat.color}"></span>${cat.cat}<span style="color:var(--tx3);font-weight:400;font-size:10px;margin-left:4px">${cat.items.length} itens</span></div></td>`;
+    tb.appendChild(cr);
+    cat.items.forEach(item=>{
+      const iid='i'+idx++;
+      item._id=iid;
+      iSkills[iid]=gSkill;
+      const tr=document.createElement('tr');
+      const opts=[1,2,3,4,5].map(n=>`<div class="sk-opt${n===gSkill?' sel':''}" onclick="pickSkill('${iid}',${n},event)">${n}</div>`).join('');
+      tr.innerHTML=`
+        <td style="color:var(--tx);font-size:12px">${item.name}${item.ess?' <span class="bdg b-ess">essencial</span>':''}</td>
+        <td style="text-align:center"><input type="checkbox" id="p1_${iid}" onchange="toggleCheck('p1','${iid}')" /></td>
+        <td style="text-align:center"><input type="checkbox" id="p2_${iid}" onchange="toggleCheck('p2','${iid}')" /></td>
+        <td style="text-align:center"><input type="checkbox" id="p3_${iid}" onchange="toggleCheck('p3','${iid}')" /></td>
+        <td><span class="bdg ${item.tipo==='MENSAL'?'b-men':'b-pro'}">${item.tipo}</span></td>
+        <td style="text-align:center">
+          <div style="position:relative;display:inline-block" id="skbox_${iid}">
+            <div class="sk-box" onclick="openSkillDrop('${iid}',event)"><span class="sknum">${gSkill}</span></div>
+            <div class="sk-drop" id="drop_${iid}">${opts}</div>
+          </div>
+        </td>
+        <td class="v-base" style="text-align:right">${fmt(item.base)}</td>
+        <td class="v-adj" id="adj_${iid}" style="text-align:right">${fmt(adjVal(item))}</td>
+      `;
+      tb.appendChild(tr);
+    });
+  });
+}
+
+function updateAll(){
+  CATS.forEach(c=>c.items.forEach(i=>{
+    if(i._id){const el=document.getElementById('adj_'+i._id);if(el)el.textContent=fmt(adjVal(i));}
+  }));
+  updateProposals();
+}
+
+function updateProposals(){
+  const cost=parseFloat(document.getElementById('globalCost').value)||0;
+  const minV=parseFloat(document.getElementById('globalMin').value)||0;
+  const tgtM=parseFloat(document.getElementById('targetMargin').value)||40;
+  ['p1','p2','p3'].forEach((p,pi)=>{
+    const items=getItems(p);
+    const sub=items.reduce((a,i)=>a+adjVal(i),0);
+    const disc=discs[p]||0;
+    const dAmt=Math.round(sub*disc/100);
+    const total=sub-dAmt;
+    const lucro=total-cost;
+    const margem=total>0?Math.round((lucro/total)*100):0;
+    const viab=total>=minV;
+    const mOk=margem>=tgtM;
+    let vtag='',vcls='';
+    if(total>0){
+      if(!viab){vtag='Abaixo do mínimo';vcls='vbad';}
+      else if(!mOk){vtag='Margem baixa';vcls='vwarn';}
+      else{vtag='Viável';vcls='vok';}
+    }
+    const vpct=minV>0?Math.min(100,Math.round((total/minV)*100)):100;
+    const fclr=!viab?'#F87171':(!mOk?'#FBBF24':'#34D399');
+    const card=document.getElementById('card_'+p);
+    card.className='prop'+(items.length>0?' lit':'');
+    card.innerHTML=`
+      <div class="prop-hdr">
+        <div><div class="prop-lbl">Proposta</div><div class="prop-num">0${pi+1}</div></div>
+        ${vtag?`<span class="vtag ${vcls}">${vtag}</span>`:''}
+      </div>
+      <input class="cli-in" type="text" placeholder="Nome do cliente..." value="${clients[p]}" oninput="clients['${p}']=this.value" />
+      ${items.length===0
+        ?'<div class="empty-p"><i class="ti ti-checkbox"></i>Nenhum entregável selecionado</div>'
+        :`<div class="ilist">${items.map(i=>`<div class="irow"><span>${i.name}</span><span style="color:var(--g);font-weight:700">${fmt(adjVal(i))}</span></div>`).join('')}</div>`
+      }
+      <div class="pmet"><span class="pm-lbl">Subtotal</span><span class="pm-val">${fmt(sub)}</span></div>
+      <div class="pmet"><span class="pm-lbl">Desconto (%)</span><input class="disc-in" type="number" min="0" max="100" step="1" value="${disc}" oninput="discs['${p}']=parseFloat(this.value)||0;updateProposals()" /></div>
+      ${disc>0?`<div class="pmet"><span class="pm-lbl">Desconto (R$)</span><span class="pm-val neg">-${fmt(dAmt)}</span></div>`:''}
+      <div class="pmet"><span class="pm-lbl">Total mensal</span><span class="pm-val big">${fmt(total)}</span></div>
+      <div class="pmet"><span class="pm-lbl">Custo operacional</span><span class="pm-val neg">-${fmt(cost)}</span></div>
+      <div class="pmet"><span class="pm-lbl">Lucro estimado</span><span class="pm-val ${lucro>=0?'pos':'neg'}">${fmt(lucro)}</span></div>
+      <div class="pmet"><span class="pm-lbl">Margem de lucro</span><span class="pm-val ${mOk?'pos':'warn'}">${margem}%</span></div>
+      <div style="margin:4px 0 6px">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--tx3);margin-bottom:3px"><span>Viabilidade mínima</span><span>${vpct}%</span></div>
+        <div class="vbar"><div class="vfill" style="width:${vpct}%;background:${fclr}"></div></div>
+      </div>
+      <button class="pdf-btn" ${items.length===0?'disabled':''} onclick="genPDF('${p}',${pi+1})">
+        <i class="ti ti-file-type-pdf"></i> Baixar PDF — Proposta 0${pi+1}
+      </button>
+    `;
+  });
+}
+
+function buildPDF(prop,num){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a4'});
+  const company=document.getElementById('companyName').value||'Sua Empresa';
+  const client=clients[prop]||'Cliente não informado';
+  const items=getItems(prop);
+  const cost=parseFloat(document.getElementById('globalCost').value)||0;
+  const minV=parseFloat(document.getElementById('globalMin').value)||0;
+  const tgtM=parseFloat(document.getElementById('targetMargin').value)||40;
+  const disc=discs[prop]||0;
+  const sub=items.reduce((a,i)=>a+adjVal(i),0);
+  const dAmt=Math.round(sub*disc/100);
+  const total=sub-dAmt;
+  const lucro=total-cost;
+  const margem=total>0?Math.round((lucro/total)*100):0;
+  const viab=total>=minV;
+  const mOk=margem>=tgtM;
+  const today=new Date().toLocaleDateString('pt-BR');
+  const validity=new Date(Date.now()+30*86400000).toLocaleDateString('pt-BR');
+  const PW=210,ML=15,MR=15;
+
+  doc.setFillColor(15,13,26);doc.rect(0,0,PW,40,'F');
+  doc.setFillColor(109,40,217);doc.rect(0,36,PW,4,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(20);doc.setTextColor(240,236,255);
+  doc.text(company,ML,17);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(168,156,200);
+  doc.text('Sistema de Precificação — Proposta Comercial',ML,24);
+  doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(240,236,255);
+  doc.text('Proposta Nº '+String(num).padStart(2,'0'),PW-ML,17,{align:'right'});
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(168,156,200);
+  doc.text('Emitida em '+today,PW-ML,24,{align:'right'});
+
+  let y=50;
+  doc.setFillColor(30,26,53);doc.roundedRect(ML,y-6,PW-ML-MR,22,3,3,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(139,92,246);
+  doc.text('PROPOSTA PARA',ML+6,y+1);
+  doc.setFontSize(13);doc.setTextColor(240,236,255);
+  doc.text(client,ML+6,y+9);
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(168,156,200);
+  doc.text('Nível de habilidade: '+gSkill+' — '+['','Execução Guiada','Exec. Consciente','Adaptação','Diagnóstico','Ensino & Criação'][gSkill],ML+6,y+16);
+  doc.text('Validade: '+validity,PW-ML-6,y+9,{align:'right'});
+  y+=32;
+
+  doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(139,92,246);
+  doc.text('ENTREGÁVEIS INCLUSOS',ML,y);y+=5;
+  doc.setFillColor(30,26,53);doc.rect(ML,y,PW-ML-MR,7,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(168,156,200);
+  doc.text('Serviço',ML+3,y+4.5);doc.text('Tipo',ML+108,y+4.5);doc.text('Skill',ML+128,y+4.5);
+  doc.text('Valor (R$)',PW-MR-3,y+4.5,{align:'right'});
+  y+=7;
+
+  let lastCat='';
+  items.forEach((item,idx)=>{
+    const cat=CATS.find(c=>c.items.includes(item));
+    if(cat&&cat.cat!==lastCat){
+      lastCat=cat.cat;
+      doc.setFillColor(23,20,42);doc.rect(ML,y,PW-ML-MR,5.5,'F');
+      doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(139,92,246);
+      doc.text(cat.cat.toUpperCase(),ML+3,y+3.8);
+      y+=5.5;
+    }
+    doc.setFillColor(idx%2===0?15:23,idx%2===0?13:20,idx%2===0?26:42);
+    doc.rect(ML,y,PW-ML-MR,6,'F');
+    doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(220,215,240);
+    doc.text(item.name,ML+3,y+4);
+    doc.setTextColor(168,156,200);doc.text(item.tipo,ML+108,y+4);
+    doc.text(String(iSkills[item._id]||gSkill),ML+131,y+4);
+    doc.setFont('helvetica','bold');doc.setTextColor(52,211,153);
+    doc.text(fmt(adjVal(item)),PW-MR-3,y+4,{align:'right'});
+    y+=6;
+    if(y>247){doc.addPage();y=20;}
+  });
+
+  y+=8;
+  const fw=(PW-ML-MR-4)/2;
+  [['Subtotal',fmt(sub),[30,26,53],[240,236,255]],['Desconto ('+disc+'%)',disc>0?'-'+fmt(dAmt):'R$ 0,00',[40,10,15],[248,113,113]]].forEach((b,i)=>{
+    doc.setFillColor(...b[2]);doc.roundedRect(ML+i*(fw+4),y,fw,14,2,2,'F');
+    doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(168,156,200);
+    doc.text(b[0],ML+i*(fw+4)+5,y+5);
+    doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...b[3]);
+    doc.text(b[1],ML+i*(fw+4)+5,y+11.5);
+  });
+  y+=18;
+
+  doc.setFillColor(30,26,53);doc.roundedRect(ML,y,PW-ML-MR,16,3,3,'F');
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(139,92,246);
+  doc.text('TOTAL MENSAL',ML+5,y+6);
+  doc.setFont('helvetica','bold');doc.setFontSize(18);doc.setTextColor(163,130,255);
+  doc.text(fmt(total),ML+5,y+13.5);
+  y+=20;
+
+  const mw=(PW-ML-MR-8)/3;
+  [['Lucro',fmt(lucro),'Após custo operacional',lucro>=0],['Margem',margem+'%','Meta: '+tgtM+'%',mOk],['Viabilidade',viab?'Viável':'Abaixo do mín.','Mín: R$ '+Math.round(minV).toLocaleString('pt-BR'),viab]].forEach((b,i)=>{
+    doc.setFillColor(...(b[3]?[4,42,26]:[42,10,10]));
+    doc.roundedRect(ML+i*(mw+4),y,mw,18,2,2,'F');
+    doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(168,156,200);
+    doc.text(b[0].toUpperCase(),ML+i*(mw+4)+4,y+5);
+    doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(...(b[3]?[52,211,153]:[248,113,113]));
+    doc.text(b[1],ML+i*(mw+4)+4,y+12);
+    doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(168,156,200);
+    doc.text(b[2],ML+i*(mw+4)+4,y+16.5);
+  });
+  y+=24;
+
+  doc.setFillColor(23,20,42);doc.roundedRect(ML,y,PW-ML-MR,18,2,2,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(139,92,246);
+  doc.text('Observações Importantes',ML+4,y+6);
+  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(200,190,230);
+  doc.text('• Esta proposta é válida por 30 dias a partir da data de emissão.',ML+4,y+11);
+  doc.text('• Os valores são para gestão e produção. Verba de mídia não está inclusa.',ML+4,y+15.5);
+
+  doc.setFillColor(15,13,26);doc.rect(0,287,PW,10,'F');
+  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(107,95,138);
+  doc.text(company+' · Sistema de Precificação · '+today,PW/2,293,{align:'center'});
+
+  return doc;
+}
+
+function genPDF(prop,num){
+  if(!window.jspdf){alert('Biblioteca PDF ainda carregando, aguarde e tente novamente.');return;}
+  try{
+    const doc=buildPDF(prop,num);
+    const client=clients[prop]||'cliente';
+    doc.save('proposta_'+String(num).padStart(2,'0')+'_'+client.replace(/[^a-zA-Z0-9]/g,'_')+'.pdf');
+  }catch(e){
+    alert('Erro ao gerar PDF: '+e.message);
+  }
+}
+
+buildCatalog();
+updateProposals();
+</script>
+</body>
+</html>
